@@ -1,122 +1,121 @@
-# 📖 DATA DICTIONARY (TỪ ĐIỂN DỮ LIỆU)
+# 📖 DATA DICTIONARY
 
-**Đề tài:** Analyzing Cardio-Hypertensive Risk Factors and Forecasting Stroke Occurrence  
-**Nguồn dữ liệu gốc:** U.S. Centers for Disease Control and Prevention (CDC) — Behavioral Risk Factor Surveillance System (BRFSS 2022)  
-**Quy mô tập dữ liệu sạch (`data_clean.csv`):** ~244.500 bản ghi, 42 cột đặc trưng số, 0% giá trị khuyết thiếu (No missing values / NaNs).
-
-**Link tải dữ liệu gốc:** https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease/data.
-
----
-
-## 1. QUY ƯỚC MÃ HÓA CHUNG (GENERAL ENCODING STANDARDS)
-
-* **Biến nhị phân (Binary Variables):** Mã hóa dạng `1` (Có bệnh / Yes / Male) và `0` (Không bệnh / No / Female).
-* **Biến thứ bậc (Ordinal Variables):** Mã hóa thành số nguyên tăng dần (`0, 1, 2, ...`) theo mức độ tăng dần của bệnh lý hoặc sức khỏe.
-* **Biến liên tục (Continuous Variables):** Giữ nguyên đơn vị đo lường y tế chuẩn (kg, mét, giờ, ngày).
-* **Biến danh mục (Categorical Variables):** Sử dụng kỹ thuật One-Hot Encoding (`RaceEthnicityCategory`).
+**Project Topic:** Analyzing Cardio-Hypertensive Risk Factors and Forecasting Stroke Occurrence  
+**Primary Data Source:** U.S. Centers for Disease Control and Prevention (CDC) — Behavioral Risk Factor Surveillance System (BRFSS 2022)  
+**Kaggle Source:** [Personal Key Indicators of Heart Disease (2022 UPDATE)](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease/data)  
+**Cleaned Dataset Dimension (`data_clean.csv`):** ~244,500 observations, 42 numeric features, 0% missing values (Complete Case Analysis after outlier filtration).
 
 ---
 
-## 2. BẢNG MÔ TẢ CHI TIẾT CÁC BIẾN SỐ (FEATURE SPECIFICATIONS)
+## 1. GENERAL ENCODING STANDARDS
 
-### NHÓM I: BIẾN MỤC TIÊU CỐT LÕI (TARGET VARIABLE)
+* **Binary Variables:** Encoded as `1` (Yes / Present / Male) and `0` (No / Absent / Female).
+* **Ordinal Variables:** Encoded as monotonically increasing integers (`0, 1, 2, ...`) reflecting progressive clinical severity or frequency.
+* **Continuous Variables:** Maintained in standard physiological units (kilograms, meters, hours, days).
+* **Nominal Variables:** Transformed via One-Hot Encoding (e.g., `RaceEthnicityCategory`) with baseline reference categories dropped.
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+---
+
+## 2. DETAILED FEATURE SPECIFICATIONS
+
+### CATEGORY I: PRIMARY TARGET VARIABLE
+
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`HadStroke`** | `int64` | Tiền sử từng bị đột quỵ não (Stroke Occurrence). | • `1`: Đã từng bị đột quỵ<br>• `0`: Chưa từng bị | **Biến phụ thuộc chính ($y$)** trong tất cả các mô hình ML, Hồi quy và SEM. |
+| **`HadStroke`** | `int64` | History of cerebrovascular accident (Stroke). | • `1`: Diagnosed with stroke (Yes)<br>• `0`: No stroke history (No) | **Primary Target ($y$)** across all classification, regression, and SEM models. |
 
 ---
 
-### NHÓM II: YẾU TỐ TIM MẠCH, HUYẾT ÁP & CHUYỂN HÓA (CARDIO-HYPERTENSIVE & METABOLIC)
+### CATEGORY II: CARDIO-HYPERTENSIVE & METABOLIC RISK FACTORS
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`HighBloodPressure`** | `int64` | Chỉ số đại diện Tăng huyết áp (Clinical Hypertension Proxy). | • `1`: Có tăng huyết áp<br>• `0`: Bình thường | **Feature Engineering** chuẩn AHA từ tổn thương tim, thận, béo phì và tuổi cao. |
-| **`HadHeartAttack`** | `int64` | Tiền sử từng bị nhồi máu cơ tim (Myocardial Infarction). | • `1`: Có<br>• `0`: Không | Biến nguy cơ tim mạch trọng yếu; đưa vào Hồi quy Logistic, SEM, ML. |
-| **`HadAngina`** | `int64` | Tiền sử đau thắt ngực hoặc bệnh mạch vành (Angina / CAD). | • `1`: Có<br>• `0`: Không | Chỉ dấu bệnh lý mạch máu xơ vữa mạn tính. |
-| **`HadDiabetes`** | `int64` | Bệnh đái tháo đường (Diabetes Mellitus). | • `1`: Đã chẩn đoán tiểu đường<br>• `0`: Không | Yếu tố làm tổn thương nội mạc mạch máu não. |
-| **`HadKidneyDisease`**| `int64` | Tiền sử bệnh thận mạn tính (Chronic Kidney Disease). | • `1`: Có bệnh thận<br>• `0`: Không | Biến chứng cơ quan đích do huyết áp và chuyển hóa. |
-| **`BMI`** | `float64` | Chỉ số khối cơ thể (Body Mass Index) ($kg/m^2$). | Đo liên tục: $12.0 \le \text{BMI} \le 70.0$ | Đã lọc ngoại lai phi thực tế; dùng kiểm định T-test & Hồi quy. |
-| **`HeightInMeters`** | `float64` | Chiều cao của bệnh nhân (mét). | Giá trị thực: $0.91 \le h \le 2.41$ | Dùng để kiểm tra tương quan thể trạng. |
-| **`WeightInKilograms`**| `float64`| Cân nặng của bệnh nhân (kilogram). | Giá trị thực: $28.0 \le w \le 292.0$ | Kết hợp tính toán béo phì. |
+| **`HighBloodPressure`** | `int64` | Clinical Hypertension Indicator Proxy. | • `1`: Hypertensive risk state<br>• `0`: Normotensive | **Engineered feature** based on AHA guidelines combining vascular, renal, and BMI risks. |
+| **`HadHeartAttack`** | `int64` | History of myocardial infarction (Heart attack). | • `1`: Yes<br>• `0`: No | Major coronary vascular risk indicator; predictor in ML and SEM. |
+| **`HadAngina`** | `int64` | History of angina pectoris or coronary heart disease. | • `1`: Yes<br>• `0`: No | Chronic coronary artery disease indicator. |
+| **`HadDiabetes`** | `int64` | Diagnosed diabetes mellitus. | • `1`: Confirmed diabetic<br>• `0`: Non-diabetic | Endothelial damage and metabolic risk factor. |
+| **`HadKidneyDisease`**| `int64` | History of chronic kidney disease (CKD). | • `1`: Yes<br>• `0`: No | Target organ damage indicator related to hypertensive vascular disease. |
+| **`BMI`** | `float64` | Body Mass Index ($kg/m^2$). | Continuous: $12.0 \le \text{BMI} \le 70.0$ | Filtered for clinical plausibility; evaluated in T-tests and multivariable regression. |
+| **`HeightInMeters`** | `float64` | Patient stature in meters. | Continuous: $0.91 \le h \le 2.41$ | Morphometric baseline measure. |
+| **`WeightInKilograms`**| `float64`| Patient body weight in kilograms. | Continuous: $28.0 \le w \le 292.0$ | Morphometric baseline measure. |
 
 ---
 
-### NHÓM III: LỐI SỐNG & HÀNH VI SỨC KHỎE (LIFESTYLE & BEHAVIORAL FACTORS)
+### CATEGORY III: LIFESTYLE & BEHAVIORAL INDICATORS
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`SmokerStatus`** | `int64` | Tình trạng hút thuốc lá truyền thống. | • `0`: Chưa từng hút (Never)<br>• `1`: Đã cai thuốc (Former)<br>• `2`: Hút thỉnh thoảng (Some days)<br>• `3`: Hút hàng ngày (Every day) | Mã hóa thứ bậc (Ordinal); đo lường lối sống trong mô hình SEM. |
-| **`ECigaretteUsage`** | `int64` | Mức độ sử dụng thuốc lá điện tử (Vape). | • `0`: Chưa từng dùng<br>• `1`: Hiện không dùng<br>• `2`: Dùng thỉnh thoảng<br>• `3`: Dùng hàng ngày | Biến đo lường nguy cơ nicotin thế hệ mới. |
-| **`AlcoholDrinkers`** | `int64` | Thói quen sử dụng rượu bia trong 30 ngày qua. | • `1`: Có uống rượu bia<br>• `0`: Không | Đưa vào Chi-square và nhân tố Lối sống trong SEM. |
-| **`PhysicalActivities`**| `int64` | Có tham gia hoạt động thể chất/thể dục hay không. | • `1`: Có vận động<br>• `0`: Lười vận động | Yếu tố bảo vệ tim mạch (Protective factor). |
-| **`SleepHours`** | `float64` | Số giờ ngủ trung bình trong 24 giờ. | Đo liên tục: $3.0 \le \text{SleepHours} \le 18.0$ | Rối loạn giấc ngủ (<6h hoặc >9h) là nguy cơ tim mạch. |
+| **`SmokerStatus`** | `int64` | Cigarette smoking frequency and history. | • `0`: Never smoked<br>• `1`: Former smoker<br>• `2`: Current smoker - some days<br>• `3`: Current smoker - every day | Ordinal scale; core observed variable for latent Lifestyle construct in SEM. |
+| **`ECigaretteUsage`** | `int64` | Electronic vaping device usage pattern. | • `0`: Never used<br>• `1`: Not currently using<br>• `2`: Use some days<br>• `3`: Use every day | Modern nicotine exposure risk indicator. |
+| **`AlcoholDrinkers`** | `int64` | Alcohol consumption within the past 30 days. | • `1`: Consumer<br>• `0`: Non-consumer | Evaluated in Chi-square tests and SEM Lifestyle latent construct. |
+| **`PhysicalActivities`**| `int64` | Participation in physical exercise during leisure time. | • `1`: Active (Yes)<br>• `0`: Sedentary (No) | Cardiovascular protective factor. |
+| **`SleepHours`** | `float64` | Average daily sleep duration in hours. | Continuous: $3.0 \le \text{SleepHours} \le 18.0$ | Sleep deprivation/excess as a circadian vascular stressor. |
 
 ---
 
-### NHÓM IV: SỨC KHỎE TỔNG QUÁT & SUY GIẢM THỂ CHẤT (HEALTH STATUS & IMPAIRMENT)
+### CATEGORY IV: SUBJECTIVE HEALTH & FUNCTIONAL IMPAIRMENT
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`GeneralHealth`** | `int64` | Đánh giá chủ quan về sức khỏe bản thân. | • `0`: Kém (Poor)<br>• `1`: Trung bình (Fair)<br>• `2`: Tốt (Good)<br>• `3`: Rất tốt (Very good)<br>• `4`: Tuyệt vời (Excellent) | Biến đo lường mức độ cảm nhận sức khỏe bệnh nhân (Patient Well-being). |
-| **`PhysicalHealthDays`**| `float64`| Số ngày bị đau ốm thể chất trong 30 ngày qua. | Giá trị từ `0.0` đến `30.0` ngày. | Dùng phân tích phương sai One-Way ANOVA giữa các nhóm tuổi. |
-| **`MentalHealthDays`** | `float64`| Số ngày bị stress, căng thẳng, trầm cảm trong tháng. | Giá trị từ `0.0` đến `30.0` ngày. | Đo lường gánh nặng sức khỏe tinh thần. |
-| **`RemovedTeeth`** | `int64` | Số lượng răng bị mất do sâu răng hoặc bệnh nướu. | • `0`: Không mất cái nào<br>• `1`: Mất 1 đến 5 răng<br>• `2`: Mất từ 6 răng trở lên<br>• `3`: Mất toàn bộ răng | Chỉ dấu viêm nhiễm mạn tính và lão hóa. |
-| **`DifficultyWalking`** | `int64` | Khó khăn nghiêm trọng khi đi bộ hoặc leo cầu thang. | • `1`: Có khó khăn<br>• `0`: Không | Biến đo lường suy giảm chức năng vận động. |
-| **`DifficultyConcentrating`**| `int64`| Khó khăn khi tập trung, ghi nhớ hoặc ra quyết định. | • `1`: Có khó khăn<br>• `0`: Không | Chỉ dấu suy giảm nhận thức thần kinh. |
-| **`DifficultyDressingBathing`**| `int64`| Khó khăn khi tự mặc quần áo hoặc tự tắm rửa. | • `1`: Có khó khăn<br>• `0`: Không | Đo lường mức độ phụ thuộc sinh hoạt hàng ngày (ADL). |
-| **`DifficultyErrands`** | `int64` | Khó khăn khi tự đi làm việc vặt hoặc đi khám bệnh một mình.| • `1`: Có khó khăn<br>• `0`: Không | Suy giảm chức năng xã hội. |
-| **`DeafOrHardOfHearing`** | `int64`| Khiếm thính hoặc điếc. | • `1`: Có<br>• `0`: Không | Biến suy giảm giác quan. |
-| **`BlindOrVisionDifficulty`**| `int64`| Khiếm thị hoặc mù lòa (kể cả khi đã đeo kính). | • `1`: Có<br>• `0`: Không | Biến suy giảm thị lực (thường liên quan biến chứng tiểu đường). |
+| **`GeneralHealth`** | `int64` | Self-rated general health perception. | • `0`: Poor<br>• `1`: Fair<br>• `2`: Good<br>• `3`: Very good<br>• `4`: Excellent | Measure of patient health perception and overall subjective well-being. |
+| **`PhysicalHealthDays`**| `float64`| Number of days physical health was not good (past 30 days). | Continuous scale: `0.0` to `30.0` days. | Evaluated via One-Way ANOVA across stratified age cohorts. |
+| **`MentalHealthDays`** | `float64`| Number of days mental health was not good (past 30 days). | Continuous scale: `0.0` to `30.0` days. | Psychosocial burden and chronic stress indicator. |
+| **`RemovedTeeth`** | `int64` | Number of permanent teeth extracted due to decay or disease. | • `0`: None<br>• `1`: 1 to 5 teeth<br>• `2`: 6 or more, but not all<br>• `3`: All teeth removed | Proxy for chronic oral inflammation and advanced aging. |
+| **`DifficultyWalking`** | `int64` | Serious difficulty walking or climbing stairs. | • `1`: Yes<br>• `0`: No | Indicator of lower-extremity physical disability. |
+| **`DifficultyConcentrating`**| `int64`| Cognitive impairment (difficulty remembering/concentrating). | • `1`: Yes<br>• `0`: No | Neurocognitive functional deficit indicator. |
+| **`DifficultyDressingBathing`**| `int64`| Impairment in basic Activities of Daily Living (ADLs). | • `1`: Yes<br>• `0`: No | Functional dependency indicator. |
+| **`DifficultyErrands`** | `int64` | Difficulty doing errands alone (Instrumental ADLs). | • `1`: Yes<br>• `0`: No | Social independence and functional status measure. |
+| **`DeafOrHardOfHearing`** | `int64`| Auditory sensory deficit. | • `1`: Yes<br>• `0`: No | Sensory impairment metric. |
+| **`BlindOrVisionDifficulty`**| `int64`| Visual sensory deficit (even when wearing corrective lenses). | • `1`: Yes<br>• `0`: No | Sensory deficit and microvascular damage proxy. |
 
 ---
 
-### NHÓM V: BỆNH LÝ MẠN TÍNH ĐỒNG MẮC (CO-MORBIDITIES)
+### CATEGORY V: CHRONIC CO-MORBIDITIES
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`HadAsthma`** | `int64` | Từng được chẩn đoán mắc hen suyễn. | • `1`: Có<br>• `0`: Không | Bệnh lý hô hấp dị ứng. |
-| **`HadCOPD`** | `int64` | Bệnh phổi tắc nghẽn mạn tính (Khí phế thũng / Viêm phế quản).| • `1`: Có<br>• `0`: Không | Thường đồng mắc ở bệnh nhân hút thuốc lá nặng. |
-| **`HadDepressiveDisorder`**| `int64`| Từng được chẩn đoán rối loạn trầm cảm. | • `1`: Có<br>• `0`: Không | Yếu tố tâm lý xã hội ảnh hưởng tuân thủ điều trị. |
-| **`HadArthritis`** | `int64` | Từng được chẩn đoán viêm khớp / thoái hóa khớp. | • `1`: Có<br>• `0`: Không | Bệnh lý viêm mạn tính phổ biến ở người cao tuổi. |
-| **`HadSkinCancer`** | `int64` | Tiền sử ung thư da. | • `1`: Có<br>• `0`: Không | Bệnh lý ung thư biểu mô. |
+| **`HadAsthma`** | `int64` | Diagnosed bronchial asthma. | • `1`: Yes<br>• `0`: No | Chronic inflammatory respiratory condition. |
+| **`HadCOPD`** | `int64` | Chronic Obstructive Pulmonary Disease / Emphysema. | • `1`: Yes<br>• `0`: No | Hypoxic stressor strongly associated with heavy smoking. |
+| **`HadDepressiveDisorder`**| `int64`| Diagnosed depressive disorder. | • `1`: Yes<br>• `0`: No | Affective disorder associated with poor medical adherence. |
+| **`HadArthritis`** | `int64` | Diagnosed arthritis, rheumatoid arthritis, gout, or lupus. | • `1`: Yes<br>• `0`: No | Chronic systemic inflammatory burden. |
+| **`HadSkinCancer`** | `int64` | History of skin carcinoma or melanoma. | • `1`: Yes<br>• `0`: No | Epithelial malignancy control feature. |
 
 ---
 
-### NHÓM VI: Y TẾ DỰ PHÒNG & TIỀN SỬ KHÁM BỆNH (PREVENTIVE HEALTHCARE)
+### CATEGORY VI: PREVENTIVE HEALTHCARE & CLINICAL SCREENING
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`LastCheckupTime`** | `int64` | Khoảng thời gian từ lần khám tổng quát định kỳ gần nhất.| • `0`: Dưới 1 năm trước<br>• `1`: Từ 1 đến dưới 2 năm<br>• `2`: Từ 2 đến dưới 5 năm<br>• `3`: Từ 5 năm trước trở lên | Đo lường mức độ tiếp cận và chủ động theo dõi y tế. |
-| **`ChestScan`** | `int64` | Từng chụp X-quang hoặc CT cắt lớp lồng ngực. | • `1`: Có chụp<br>• `0`: Chưa | Chỉ dấu tầm soát tim phổi. |
-| **`FluVaxLast12`** | `int64` | Có tiêm vắc xin cúm trong 12 tháng qua hay không. | • `1`: Có tiêm<br>• `0`: Không | Hành vi phòng ngừa bệnh đường hô hấp. |
-| **`PneumoVaxEver`** | `int64` | Đã từng tiêm vắc xin phế cầu khuẩn (Pneumococcal). | • `1`: Đã từng tiêm<br>• `0`: Chưa | Thường chỉ định cho người cao tuổi hoặc bệnh nền. |
-| **`TetanusLast10Tdap`**| `int64` | Có tiêm phòng uốn ván (Tdap) trong 10 năm qua không. | • `1`: Có tiêm<br>• `0`: Không | Tiêm phòng định kỳ người lớn. |
-| **`HIVTesting`** | `int64` | Từng xét nghiệm HIV hay chưa. | • `1`: Đã từng<br>• `0`: Chưa | Tầm soát miễn dịch. |
-| **`CovidPos`** | `int64` | Tiền sử từng nhiễm Covid-19 (xác nhận y tế hoặc test nhanh).| • `1`: Từng nhiễm Covid-19<br>• `0`: Chưa từng | Yếu tố hậu Covid và viêm tắc mạch máu. |
-| **`HighRiskLastYear`** | `int64` | Từng có hành vi nguy cơ cao trong năm qua. | • `1`: Có<br>• `0`: Không | Nhóm nguy cơ dịch tễ. |
+| **`LastCheckupTime`** | `int64` | Elapsed time since last routine medical checkup. | • `0`: Within past year<br>• `1`: Within past 2 years<br>• `2`: Within past 5 years<br>• `3`: 5 or more years ago | Metric of healthcare utilization and proactive clinical monitoring. |
+| **`ChestScan`** | `int64` | History of computed tomography (CT) or chest X-ray. | • `1`: Yes<br>• `0`: No | Cardiopulmonary diagnostic screening indicator. |
+| **`FluVaxLast12`** | `int64` | Influenza vaccination received in the past 12 months. | • `1`: Vaccinated<br>• `0`: Unvaccinated | Preventative health behavior indicator. |
+| **`PneumoVaxEver`** | `int64` | Lifetime pneumococcal pneumonia vaccination status. | • `1`: Vaccinated<br>• `0`: Unvaccinated | Clinical prophylactic measure for vulnerable populations. |
+| **`TetanusLast10Tdap`**| `int64` | Tetanus toxoid vaccination received within the past decade. | • `1`: Vaccinated<br>• `0`: Unvaccinated | Routine adult immunoprophylaxis indicator. |
+| **`HIVTesting`** | `int64` | Lifetime screening for Human Immunodeficiency Virus. | • `1`: Tested<br>• `0`: Never tested | Diagnostic screening indicator. |
+| **`CovidPos`** | `int64` | Confirmed history of SARS-CoV-2 infection. | • `1`: Positive history<br>• `0`: Negative | Post-viral thromboembolic and inflammatory covariate. |
+| **`HighRiskLastYear`** | `int64` | Self-reported high-risk epidemiological behaviors. | • `1`: Yes<br>• `0`: No | High-risk behavioral covariate. |
 
 ---
 
-### NHÓM VII: NHÂN KHẨU HỌC (DEMOGRAPHICS)
+### CATEGORY VII: DEMOGRAPHICS
 
-| Tên biến | Kiểu dữ liệu | Ý nghĩa lâm sàng | Giá trị & Quy ước mã hóa | Ghi chú trong mô hình |
+| Feature Name | Data Type | Clinical / Epidemiological Definition | Values & Encoding Schema | Modeling Role |
 | :--- | :---: | :--- | :--- | :--- |
-| **`Sex`** | `int64` | Giới tính sinh học của bệnh nhân. | • `1`: Nam giới (Male)<br>• `0`: Nữ giới (Female) | Biến kiểm soát (Control variable) quan trọng. |
-| **`AgeCategory`** | `int64` | Nhóm tuổi phân tầng của bệnh nhân. | • `0`: 18–24 tuổi &nbsp;&nbsp;• `7`: 55–59 tuổi<br>• `1`: 25–29 tuổi &nbsp;&nbsp;• `8`: 60–64 tuổi<br>• `2`: 30–34 tuổi &nbsp;&nbsp;• `9`: 65–69 tuổi<br>• `3`: 35–39 tuổi &nbsp;&nbsp;• `10`: 70–74 tuổi<br>• `4`: 40–44 tuổi &nbsp;&nbsp;• `11`: 75–79 tuổi<br>• `5`: 45–49 tuổi &nbsp;&nbsp;• `12`: 80 tuổi trở lên<br>• `6`: 50–54 tuổi | Biến nguy cơ hàng đầu (Tuổi càng cao nguy cơ đột quỵ càng tăng theo hàm mũ). |
-| **`RaceEthnicityCategory_*`**| `int64`| Chủng tộc / Dân tộc (One-Hot Encoded). | • `Race_Black only, Non-Hispanic`<br>• `Race_Hispanic`<br>• `Race_Multiracial, Non-Hispanic`<br>• `Race_Other race only, Non-Hispanic`<br>*(Gốc tham chiếu: White only, Non-Hispanic)* | Đo lường chênh lệch dịch tễ học chủng tộc (Health Disparities). |
+| **`Sex`** | `int64` | Biological sex at birth. | • `1`: Male<br>• `0`: Female | Critical demographic control variable. |
+| **`AgeCategory`** | `int64` | Stratified 5-year chronological age intervals. | • `0`: Age 18–24 &nbsp;&nbsp;• `7`: Age 55–59<br>• `1`: Age 25–29 &nbsp;&nbsp;• `8`: Age 60–64<br>• `2`: Age 30–34 &nbsp;&nbsp;• `9`: Age 65–69<br>• `3`: Age 35–39 &nbsp;&nbsp;• `10`: Age 70–74<br>• `4`: Age 40–44 &nbsp;&nbsp;• `11`: Age 75–79<br>• `5`: Age 45–49 &nbsp;&nbsp;• `12`: Age 80 or older<br>• `6`: Age 50–54 | Primary non-modifiable risk factor exhibiting exponential stroke risk scaling. |
+| **`RaceEthnicityCategory_*`**| `int64`| Self-identified racial and ethnic heritage (Dummies). | • `Race_Black only, Non-Hispanic`<br>• `Race_Hispanic`<br>• `Race_Multiracial, Non-Hispanic`<br>• `Race_Other race only, Non-Hispanic`<br>*(Reference category: White only, Non-Hispanic)* | Evaluates racial and ethnic disparities in cardiovascular outcomes. |
 
 ---
 
-## 3. MA TRẬN ÁNH XẠ BIẾN SỐ VÀO CÁC MÔ HÌNH (METHODOLOGY MAPPING)
+## 3. METHODOLOGY MAPPING MATRIX
 
-| Nhóm Phương pháp | Các biến số tham gia chính | Mục tiêu phân tích |
+| Analytical Pillar | Key Features Involved | Research Objectives & Core Outputs |
 | :--- | :--- | :--- |
-| **Thống kê mô tả** | Tất cả các biến số, trọng tâm: `BMI`, `SleepHours`, `AgeCategory`, `HadStroke` | Xuất bảng đặc trưng mẫu (Table 1), phân phối tần số, vẽ Correlation Heatmap. |
-| **Thống kê suy diễn** | • `HadStroke` vs `HighBloodPressure`, `HadHeartAttack`, `HadDiabetes`, `SmokerStatus`<br>• `BMI`, `SleepHours` theo `HadStroke`<br>• `PhysicalHealthDays` theo `AgeCategory` | Kiểm định tính độc lập $\chi^2$, Cramer's V, kiểm định Two-sample T-test và One-Way ANOVA ($p < 0.05$). |
-| **Hồi quy Logistic** | Target: `HadStroke`<br>Predictors: `HighBloodPressure`, `HadHeartAttack`, `HadAngina`, `HadDiabetes`, `BMI`, `SmokerStatus`, `AgeCategory`, `Sex` | Tính tỷ số chênh Odds Ratio (OR), khoảng tin cậy 95% CI và kiểm định đa cộng tuyến VIF. |
-| **Mô hình SEM** | • *Lối sống:* `SmokerStatus`, `ECigaretteUsage`, `AlcoholDrinkers`, `PhysicalActivities`<br>• *Bệnh tim:* `HighBloodPressure`, `HadHeartAttack`, `HadAngina`, `HadDiabetes`, `BMI`<br>• *Thể trạng:* `GeneralHealth`, `PhysicalHealthDays`<br>• *Outcome:* `HadStroke` | Phân tích nhân tố khẳng định (CFA), ước lượng đường dẫn nhân quả và tác động trung gian (Mediation), đo CFI, RMSEA. |
-| **Machine Learning** | Target: `HadStroke`<br>Features: Toàn bộ 41 biến lâm sàng và nhân khẩu học | Huấn luyện Random Forest, XGBoost, LightGBM, CatBoost kết hợp cân bằng mẫu SMOTE; phân tích XAI bằng SHAP/LIME. |
+| **Descriptive Statistics** | All features; emphasis on `BMI`, `SleepHours`, `AgeCategory`, `HadStroke` | Generate baseline cohort characteristics (Table 1), calculate dispersion metrics (Mean, SD, Skewness), and plot Correlation Heatmaps. |
+| **Inferential Statistics** | • `HadStroke` vs. `HighBloodPressure`, `HadHeartAttack`, `HadDiabetes`, `SmokerStatus`<br>• `BMI`, `SleepHours` stratified by `HadStroke`<br>• `PhysicalHealthDays` across `AgeCategory` | Conduct Chi-square tests of independence ($\chi^2$), Cramer's V effect sizes, Two-sample T-tests, and One-Way ANOVA tests ($p < 0.05$). |
+| **Multivariable Regression** | Dependent: `HadStroke`<br>Independent: `HighBloodPressure`, `HadHeartAttack`, `HadAngina`, `HadDiabetes`, `BMI`, `SmokerStatus`, `AgeCategory`, `Sex` | Estimate Adjusted Odds Ratios (OR), 95% Confidence Intervals (CI), and diagnose Multicollinearity via Variance Inflation Factors (VIF < 5). |
+| **Structural Equation Modeling (SEM)** | • *Latent 1 (Lifestyle):* `SmokerStatus`, `ECigaretteUsage`, `AlcoholDrinkers`, `PhysicalActivities`<br>• *Latent 2 (Cardio-Metabolic):* `HighBloodPressure`, `HadHeartAttack`, `HadAngina`, `HadDiabetes`, `BMI`<br>• *Latent 3 (Impairment):* `GeneralHealth`, `PhysicalHealthDays`<br>• *Outcome:* `HadStroke` | Execute Confirmatory Factor Analysis (CFA), estimate structural path coefficients ($\beta$), conduct mediation analysis, and evaluate fit indices (CFI $\ge 0.90$, RMSEA $\le 0.08$). |
+| **Machine Learning & XAI** | Target: `HadStroke`<br>Predictors: Full clinical and demographic feature set (41 predictors) | Train Random Forest, XGBoost, LightGBM, and CatBoost with SMOTE balancing; perform hyperparameter optimization via Optuna; interpret feature impacts using SHAP (Beeswarm/Waterfall) and LIME. |
 
 ---
-*Tài liệu được cập nhật ngày 11/10/2026 bởi Group 02 — STAT3013.*
+*Document maintained by Group 02 — STAT3013. Last updated: October 2026.*
