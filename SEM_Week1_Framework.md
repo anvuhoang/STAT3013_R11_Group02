@@ -32,7 +32,30 @@ Interpretation: higher FL is hypothesized to increase the probability of reporti
 
 **Conceptual structure:** `HadStroke — FL` (association; a directional arrow from stroke history to limitations may be used only as a theory-driven model specification), while lifestyle and cardiometabolic indicators can be modeled as covariates of stroke history in a separate categorical-outcome model. Do **not** treat UL and CB as validated latent variables. Do **not** assume a mediation path such as UL → stroke → FL is causally identified.
 
-## 5. Methodological Decisions / Risks
+## 5. Conceptual SEM Diagram 
+
+```mermaid
+flowchart TB
+    UL["Unhealthy Lifestyle<br/>(Candidate Composite)"]
+    CB["Cardiometabolic Burden<br/>(Candidate Composite)"]
+    HS["HadStroke<br/>(Observed Binary Variable)"]
+    FL(["Functional Limitation<br/>(Candidate Reflective Factor)"])
+
+    DW["DifficultyWalking"]
+    DD["DifficultyDressingBathing"]
+    DE["DifficultyErrands"]
+
+    UL -.->|"H3: Association"| HS
+    CB -.->|"H4: Association"| HS
+    HS -.->|"H2: Association"| FL
+
+    FL -->|"H1: Loading"| DW
+    FL -->|"H1: Loading"| DD
+    FL -->|"H1: Loading"| DE
+```
+
+
+## 6. Methodological Decisions / Risks
 
 1. Validate original CDC question wording and preprocessing codes against Data Dictionary and source dataset.
 2. Check binary indicator frequencies, pairwise tetrachoric associations, and potential near-zero categories.
@@ -41,7 +64,7 @@ Interpretation: higher FL is hypothesized to increase the probability of reporti
 5. Use confirmatory hypotheses grounded in literature; distinguish exploratory model revision from preregistered confirmatory analysis.
 6. If FL is not empirically supported as one factor, retain domain-specific observed indicators or investigate a justified alternative.
 
-## 6. Literature To Verify and Cite
+## 7. Literature To Verify and Cite
 
 - CDC BRFSS 2022 survey documentation and original questionnaire/codebook: https://www.cdc.gov/brfss/annual_data/annual_2022.html
 - Washington Group Short Set on Functioning (conceptual reference for functional domains, **not validation of this exact 3-item factor**): https://www.washingtongroup-disability.com/question-sets/wg-short-set-on-functioning-wg-ss/
@@ -49,7 +72,7 @@ Interpretation: higher FL is hypothesized to increase the probability of reporti
 
 These are starting references to inspect; the team's exact model still needs directly relevant measurement and stroke/function literature before the final paper.
 
-## 7. Week 1 Handoff / Next Actions
+## . Week 1 Handoff / Next Actions
 
 **Completed as a draft:** construct definitions, indicator mapping, measurement approach, initial hypotheses, risks and literature-search directions.  
 **Not completed:** verified literature review, CFA estimation, SEM fit, fit indices, statistical results, or validation of proxy hypertension.  
