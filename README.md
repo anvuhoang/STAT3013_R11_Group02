@@ -16,7 +16,8 @@
 │   └── Data_Dictionary.md  # Từ điển dữ liệu chuẩn
 ├── notebooks/
 │   ├── data_preprocessing.ipynb         # Module tiền xử lý
-│   ├── descriptive_inferential.ipynb    # Phân tích mô tả & suy diễn
+│   ├── descriptive.ipynb                # Thống kê mô tả (Table 1, EDA, phân nhóm, điểm nguy cơ)
+│   ├── inferential.ipynb                # Thống kê suy diễn (kiểm định, hồi quy, tương tác, độ nhạy, công bằng)
 │   ├── regression.ipynb                 # Mô hình hồi quy
 │   ├── sem_modeling.ipynb               # Mô hình SEM
 │   ├── time_series.ipynb                # Chuỗi thời gian
@@ -38,24 +39,26 @@ File thực thi chính: `notebooks/machine_learning.ipynb`
 ### 1. Luồng thực hiện (Workflow)
 1. **Thiết lập Pipeline & Phân chia dữ liệu**:
    - Tỷ lệ nhãn: 4.09% đột quỵ (mất cân bằng mẫu 1:23.4).
-   - Phân chia **80% Train – 20% Test** phân tầng (`stratify=y`, `seed=42`).
-   - Chuẩn hoá đặc trưng qua `StandardScaler` ngăn ngừa rò rỉ dữ liệu (data leakage).
-2. **Huấn luyện mô hình cơ sở & Nhận diện nghịch lý độ chính xác**:
-   - Logistic Regression, Decision Tree (depth=6), Random Forest (n=100).
-   - Xuất Confusion Matrix chứng minh nghịch lý độ chính xác (Accuracy ~96% nhưng Recall ≈ 0.05-0.12).
-3. **Kỹ thuật xử lý mất cân bằng**:
-   - Over-sampling SMOTE và Cost-sensitive learning (`class_weight='balanced'`).
-4. **Huấn luyện mô hình nâng cao & Tối ưu hóa Optuna**:
-   - Logistic (SMOTE), Random Forest (SMOTE), XGBoost (SMOTE), LightGBM (Balanced), CatBoost (Balanced).
-   - Tối ưu hóa siêu tham số LightGBM bằng Optuna.
-5. **Đánh giá & So sánh toàn diện**:
-   - Bảng tổng hợp so sánh tất cả mô hình theo 6 chỉ số: Accuracy, Balanced Accuracy, Precision, Recall, F1-Score (Macro), ROC-AUC, PR-AUC.
-   - Xuất bộ biểu đồ so sánh vào `reports/figures/`.
+   - Phân chia **64% Train – 16% Validation – 20% Test** phân tầng (`stratify=y`, `seed=42`) qua `split_train_val_test()`.
+   - Chuẩn hoá biến liên tục bằng `StandardScaler` chỉ fit trên Train (không rò rỉ dữ liệu).
+   - Loại `HighBloodPressure` (biến proxy tự tạo) và các biến có khả năng là hậu quả của đột quỵ (`DifficultyWalking`, ...).
+2. **Mô hình cơ sở không trọng số & Nghịch lý độ chính xác**:
+   - Logistic Regression, Random Forest không xử lý mất cân bằng: Accuracy ~96% nhưng Recall rất thấp.
+3. **Xử lý mất cân bằng bằng cost-sensitive learning (không SMOTE, không sinh dữ liệu giả)**:
+   - `class_weight='balanced'`, `scale_pos_weight`, `auto_class_weights='Balanced'`.
+   - Ngưỡng quyết định chọn trên Validation: ngưỡng cao nhất vẫn giữ recall ≥ 0.75; xác suất hiệu chuẩn (isotonic) trên Validation.
+   - Khoảng tin cậy 95% bằng bootstrap (500 lần) cho PR-AUC, ROC-AUC, recall, precision trên Test.
+4. **Mô hình & Tối ưu hóa Optuna**:
+   - Logistic, Random Forest, XGBoost, LightGBM, CatBoost (đều có trọng số lớp); LightGBM tối ưu bằng Optuna theo PR-AUC trên Validation.
+   - Mô hình deep learning (MLP, TabNet) thuộc module riêng, chưa triển khai.
+5. **Đánh giá & So sánh toàn diện (Test set, chấm một lần)**:
+   - Accuracy, Balanced Accuracy, Precision, Recall, ROC-AUC, PR-AUC, Brier (thô và sau hiệu chuẩn).
+   - Xuất bộ biểu đồ so sánh vào `reports/figures/machine_learning/`.
 6. **Giải thích mô hình (XAI)**:
-   - **SHAP**: Beeswarm Plot, Bar Plot (Global Importance), Waterfall Plot cho 2 ca lâm sàng (Nguy cơ Cao vs Thấp).
-   - **LIME**: Giải thích quyết định cục bộ cho từng bệnh nhân.
-7. **Lưu trữ mô hình tốt nhất**:
-   - Lưu trữ tại `models/best_stroke_model.pkl`.
+   - **SHAP**: tính trên toàn bộ Test set; Beeswarm, Bar (Global Importance) và 2 ca lâm sàng (Nguy cơ Cao vs Thấp).
+   - **LIME**: Giải thích quyết định cục bộ cho một ca nguy cơ cao.
+7. **Lưu trữ mô hình tốt nhất** (chọn theo PR-AUC trên Validation):
+   - `models/stroke_model_bundle.pkl` gồm mô hình, danh sách đặc trưng, ngưỡng và bộ hiệu chuẩn.
 
 ---
 
