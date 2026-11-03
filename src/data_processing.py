@@ -31,6 +31,23 @@ def split_and_prepare_data(df, target_col="HadStroke", test_size=0.2, random_sta
     print(f"[*] Split data: Train={len(X_train):,} samples | Test={len(X_test):,} samples")
     return X_train, X_test, y_train, y_test
 
+def split_train_val_test(df, target_col="HadStroke", val_size=0.16, test_size=0.2, random_state=42):
+    """
+    Shared 64/16/20 stratified split. The test set is identical to split_and_prepare_data();
+    validation is carved out of the remaining training data.
+    """
+    X = df.drop(columns=[target_col])
+    y = df[target_col]
+
+    X_rest, X_test, y_rest, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=random_state, stratify=y
+    )
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_rest, y_rest, test_size=val_size / (1 - test_size), random_state=random_state, stratify=y_rest
+    )
+    print(f"[*] Split data: Train={len(X_train):,} | Val={len(X_val):,} | Test={len(X_test):,} samples")
+    return X_train, X_val, X_test, y_train, y_val, y_test
+
 def scale_continuous_features(X_train, X_test, cols_to_scale=None):
     """Standardize continuous variables using StandardScaler (avoid data leakage)."""
     if cols_to_scale is None:
