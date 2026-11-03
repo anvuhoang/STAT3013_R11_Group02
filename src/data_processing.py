@@ -1,7 +1,27 @@
 import os
+import re
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+
+RACE_COLS = ["RaceEthnicityCategory_Hispanic", "RaceEthnicityCategory_Multiracial_Non_Hispanic",
+             "RaceEthnicityCategory_Other_race_only_Non_Hispanic", "RaceEthnicityCategory_White_only_Non_Hispanic"]
+CORE_FEATURES = ["Sex", "AgeCategory", *RACE_COLS, "BMI", "SmokerStatus", "ECigaretteUsage", "AlcoholDrinkers",
+                 "PhysicalActivities", "SleepHours", "HadHeartAttack", "HadAngina", "HadDiabetes",
+                 "HadKidneyDisease", "HadCOPD", "HadAsthma", "HadArthritis", "HadSkinCancer",
+                 "HadDepressiveDisorder"]
+HEALTH_STATUS_FEATURES = ["GeneralHealth", "PhysicalHealthDays", "MentalHealthDays"]
+# Rule-based function of heart attack, angina, kidney disease, age, BMI, diabetes and smoking, not measured blood pressure.
+HYPERTENSION_PROXY = ["HighBloodPressure"]
+RISK_FACTOR_FEATURES = CORE_FEATURES + HEALTH_STATUS_FEATURES + HYPERTENSION_PROXY
+
+
+def sanitize_columns(df):
+    """Replace characters that LightGBM/XGBoost/patsy reject in column names."""
+    out = df.copy()
+    out.columns = [re.sub(r"[^0-9A-Za-z_]+", "_", c).strip("_") for c in out.columns]
+    return out
+
 
 def get_project_root():
     """Automatically determine the project root directory."""

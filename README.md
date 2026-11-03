@@ -41,7 +41,8 @@ File thực thi chính: `notebooks/machine_learning.ipynb`
    - Tỷ lệ nhãn: 4.09% đột quỵ (mất cân bằng mẫu 1:23.4).
    - Phân chia **64% Train – 16% Validation – 20% Test** phân tầng (`stratify=y`, `seed=42`) qua `split_train_val_test()`.
    - Chuẩn hoá biến liên tục bằng `StandardScaler` chỉ fit trên Train (không rò rỉ dữ liệu).
-   - Loại `HighBloodPressure` (biến proxy tự tạo) và các biến có khả năng là hậu quả của đột quỵ (`DifficultyWalking`, ...).
+   - Bộ 25 cột đầu vào: nhân khẩu, BMI, lối sống, bệnh nền, sức khỏe tự báo cáo và `HighBloodPressure` (proxy tăng huyết áp tạo từ quy tắc, không phải huyết áp đo thật).
+   - Loại các biến có khả năng là hậu quả của đột quỵ (`Difficulty*`), biến chăm sóc y tế/xét nghiệm (`ChestScan`, `LastCheckupTime`, vaccine, `HIVTesting`), Height và Weight.
 2. **Mô hình cơ sở không trọng số & Nghịch lý độ chính xác**:
    - Logistic Regression, Random Forest không xử lý mất cân bằng: Accuracy ~96% nhưng Recall rất thấp.
 3. **Xử lý mất cân bằng bằng cost-sensitive learning (không SMOTE, không sinh dữ liệu giả)**:

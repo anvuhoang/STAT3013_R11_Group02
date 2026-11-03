@@ -1,7 +1,5 @@
 """Cost-sensitive stroke classification: class-weighted models, validation-based
 thresholds and calibration, and SHAP. No synthetic resampling."""
-import re
-
 import numpy as np
 import pandas as pd
 from catboost import CatBoostClassifier
@@ -15,34 +13,27 @@ from sklearn.metrics import (accuracy_score, average_precision_score, balanced_a
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
-from .data_processing import split_train_val_test
+from .data_processing import (CORE_FEATURES, HEALTH_STATUS_FEATURES, HYPERTENSION_PROXY, RACE_COLS,
+                              RISK_FACTOR_FEATURES, sanitize_columns, split_train_val_test)
 
 SEED = 42
 EARLY_STOP_ROUNDS = 30
 CONTINUOUS_COLS = ["BMI", "PhysicalHealthDays", "MentalHealthDays", "SleepHours",
                    "HeightInMeters", "WeightInKilograms"]
-PROXY_COLS = ["HighBloodPressure"]
-CONSEQUENCE_COLS = ["DifficultyWalking", "DifficultyDressingBathing",
-                    "DifficultyErrands", "DifficultyConcentrating"]
 
 
 # ----------------------------------------------------------------------------- data
-def sanitize_columns(df):
-    """Replace characters that LightGBM/XGBoost reject in feature names."""
-    out = df.copy()
-    out.columns = [re.sub(r"[^0-9A-Za-z_]+", "_", c).strip("_") for c in out.columns]
-    return out
+def prepare_data(df, target_col="HadStroke", features=None, seed=SEED):
+    """Shared 64/16/20 split restricted to `features` (default RISK_FACTOR_FEATURES).
 
-
-def prepare_data(df, target_col="HadStroke", exclude_consequences=True, seed=SEED):
-    """Shared 64/16/20 split; the scaler is fitted on the training split only.
-
-    The engineered HighBloodPressure proxy is always dropped. Likely consequences of
-    stroke (CONSEQUENCE_COLS) are dropped unless exclude_consequences=False.
+    The scaler is fitted on the training split only.
     """
     df = sanitize_columns(df)
-    drop = PROXY_COLS + (CONSEQUENCE_COLS if exclude_consequences else [])
-    df = df.drop(columns=[c for c in drop if c in df.columns])
+    features = list(RISK_FACTOR_FEATURES if features is None else features)
+    missing = [c for c in features if c not in df.columns]
+    if missing:
+        raise KeyError(f"Columns not found in data: {missing}")
+    df = df[features + [target_col]]
 
     X_train, X_val, X_test, y_train, y_val, y_test = split_train_val_test(
         df, target_col=target_col, random_state=seed)
