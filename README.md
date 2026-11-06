@@ -63,16 +63,21 @@ File thực thi chính: `notebooks/machine_learning.ipynb`
 
 ---
 
-### 2. Bộ biểu đồ chính thức (Lưu tại `reports/figures/`)
+### 2. Bộ biểu đồ chính thức (Lưu tại `reports/figures/machine_learning/`)
 
 | Tên tệp biểu đồ | Nội dung biểu đồ |
 |---|---|
 | `baseline_confusion_matrices.png` | Ma trận nhầm lẫn của 3 mô hình cơ sở (Logistic, Decision Tree, Random Forest) |
 | `model_comparison_roc_pr.png` | Đường cong ROC Curves và Precision-Recall (PR) Curves so sánh toàn bộ mô hình |
 | `model_metrics_comparison.png` | Biểu đồ cột so sánh trực quan các chỉ số hiệu năng trên Test Set |
-| `shap_summary.png` | SHAP Summary Beeswarm Plot & SHAP Bar Feature Importance |
+| `confusion_matrices.png` | Ma trận nhầm lẫn của các mô hình có trọng số tại ngưỡng chọn trên Validation |
+| `calibration_curve.png` | Đường cong hiệu chuẩn trước và sau isotonic |
+| `shap_summary.png` | SHAP Summary Beeswarm Plot |
+| `shap_importance.png` | SHAP Bar Feature Importance |
 | `shap_waterfall_cases.png` | Giải thích đóng góp từng đặc trưng trên 2 ca lâm sàng thực tế |
 | `lime_explanation.png` | LIME Explainer phân tích cục bộ ca bệnh nhân nguy cơ cao |
+
+Hình của các notebook khác nằm trong thư mục cùng tên: `descriptive/`, `inferential/`, `deep_learning/`, `regression/`, `sem_modeling/`.
 
 ---
 
