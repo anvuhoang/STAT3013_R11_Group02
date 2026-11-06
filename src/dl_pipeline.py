@@ -165,3 +165,12 @@ def train_tabnet_ensemble(data, seeds=range(SEED, SEED + 5), verbose=True, **tab
             "feature_importance": importance.sort_values(ascending=False)}
 
 
+# ----------------------------------------------------------------------------- reporting
+def seed_table(y_true, p_seeds, seeds):
+    """Test ROC-AUC and PR-AUC of every single seed, plus mean and standard deviation."""
+    rows = pd.DataFrame({"ROC-AUC": [roc_auc_score(y_true, p) for p in p_seeds],
+                         "PR-AUC": [average_precision_score(y_true, p) for p in p_seeds]},
+                        index=[f"seed {s}" for s in seeds])
+    summary = pd.DataFrame({"ROC-AUC": [rows["ROC-AUC"].mean(), rows["ROC-AUC"].std()],
+                            "PR-AUC": [rows["PR-AUC"].mean(), rows["PR-AUC"].std()]}, index=["mean", "std"])
+    return pd.concat([rows, summary])
