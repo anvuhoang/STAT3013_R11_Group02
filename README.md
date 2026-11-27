@@ -1,14 +1,20 @@
-# Cardio-Hypertensive Risk Factors and Stroke Prediction
+# Analyzing Cardio-Hypertensive Risk Factors and Forecasting Stroke Occurrence
 
 
-This project analyses the lifestyle, cardiometabolic and comorbidity factors associated with stroke history in the CDC BRFSS 2022 survey. It combines inferential statistics, logistic regression, structural equation modelling (SEM), explainable machine learning (XAI) and deep learning, all evaluated within one shared framework.
+This project analyses the lifestyle, cardiometabolic and comorbidity factors associated with stroke history in the CDC BRFSS 2022 survey. It combines inferential statistics, logistic regression, structural equation modelling (SEM), explainable machine learning (XAI) and deep learning.
 
 | | |
 |---|---|
-| **Data** | CDC BRFSS 2022 (cleaned Kaggle release), 244,530 respondents, 42 variables |
+| **Data** | CDC BRFSS 2022 (cleaned Kaggle release), 244,530 respondents, 43 columns after pre-processing |
 | **Target** | `HadStroke` (ever diagnosed with a stroke), 4.09% positive |
-| **Language** | Python ≥ 3.10 |
+| **Language** | Python ≥ 3.10 (analyses run with 3.14) |
 | **Working branch** | `dev` |
+
+**Links**
+
+- Dataset used: [Indicators of Heart Disease (2022 update), Kaggle](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease)
+- Original survey: [CDC BRFSS 2022 annual data](https://www.cdc.gov/brfss/annual_data/annual_2022.html)
+- Demo video: to be added
 
 ---
 
@@ -21,9 +27,7 @@ This project analyses the lifestyle, cardiometabolic and comorbidity factors ass
 5. [Modules](#5-modules)
 6. [Key results](#6-key-results)
 7. [Setup and reproduction](#7-setup-and-reproduction)
-8. [Working conventions](#8-working-conventions)
-9. [Limitations](#9-limitations)
-10. [Team](#10-team)
+8. [Limitations](#8-limitations)
 
 ---
 
@@ -42,11 +46,11 @@ This project analyses the lifestyle, cardiometabolic and comorbidity factors ass
 
 | File | Description |
 |---|---|
-| `data/raw/heart_2022_no_nans.csv` | BRFSS 2022 with missing values removed (Kaggle) |
+| `data/raw/heart_2022_no_nans.csv` | BRFSS 2022 with missing values removed ([Kaggle](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease)) |
 | `data/processed/data_clean.csv` | Pre-processed data: binary and ordinal encoding, one-hot race categories |
 | `data/Data_Dictionary.md` | Variable dictionary: type, coding and clinical meaning |
 
-**Hypertension proxy.** The Kaggle release drops the original BRFSS blood-pressure variable (`BPHIGH6` / `_RFHYPE6`). Because hypertension is part of the topic, `notebooks/data_preprocessing.ipynb` builds `HighBloodPressure` with a rule based on heart attack, angina, kidney disease, age, BMI, diabetes and smoking.
+**Hypertension proxy.** The [2022 BRFSS questionnaire](https://www.cdc.gov/brfss/questionnaires/pdf-ques/2022-BRFSS-Questionnaire-508.pdf) contains no blood-pressure question. Because hypertension is part of the topic, `notebooks/data_preprocessing.ipynb` builds `HighBloodPressure` with a rule based on heart attack, angina, kidney disease, age, BMI, diabetes and smoking.
 
 - It is **not** measured blood pressure.
 - It is fully derived from other variables, so when it enters a model together with its components, their coefficients change mechanically.
@@ -56,14 +60,14 @@ This project analyses the lifestyle, cardiometabolic and comorbidity factors ass
 
 ## 3. Shared analysis design
 
-All classification models share one evaluation framework, so their results are directly comparable.
+The classification models share the data split; the conventions below make their results comparable. The unweighted baselines keep a threshold of 0.5, and the stepwise logistic regression selects its own variables and is not recalibrated.
 
 | Component | Convention |
 |---|---|
 | **Data split** | 64% Train / 16% Validation / 20% Test, stratified on `HadStroke`, `seed = 42` (`split_train_val_test`). Train 156,499 · Validation 39,125 · Test 48,906 |
-| **Shared feature set** | 25 columns (`RISK_FACTOR_FEATURES` in `src/data_processing.py`): demographics, race, BMI, lifestyle, 11 comorbidities, 3 self-rated health variables and the `HighBloodPressure` proxy |
+| **Shared feature set** | 25 columns (`RISK_FACTOR_FEATURES` in `src/data_processing.py`): demographics, race, BMI, lifestyle, 9 comorbidities, 3 self-rated health variables and the `HighBloodPressure` proxy |
 | **Excluded variables** | `Difficulty*` (possible consequences of stroke); healthcare-use variables (`ChestScan`, `LastCheckupTime`, vaccines, `HIVTesting`); `Height`/`Weight` (covered by BMI); `RemovedTeeth`, `HighRiskLastYear`, `CovidPos` |
-| **Class imbalance** | Cost-sensitive learning (class weights, `scale_pos_weight`, `pos_weight`). No SMOTE: in testing it lowered ROC-AUC from 0.82 to 0.72 |
+| **Class imbalance** | Cost-sensitive learning (class weights, `scale_pos_weight`, `pos_weight`). No SMOTE: in an earlier experiment (commit `465d8d8`, 42 predictors, different split) SMOTE-based models reached ROC-AUC 0.66–0.73, against 0.81–0.83 without it |
 | **Decision threshold** | Highest threshold that keeps validation recall ≥ 0.75 (`select_threshold`) |
 | **Calibration** | Isotonic, fitted on Validation, for class-weighted models |
 | **Evaluation** | Test set scored once; 95% confidence intervals from bootstrap resampling of the Test set |
@@ -86,7 +90,8 @@ All classification models share one evaluation framework, so their results are d
 │   ├── sem_modeling.ipynb        # Structural equation modelling
 │   ├── machine_learning.ipynb    # Machine learning and XAI
 │   ├── deep_learning.ipynb       # MLP and TabNet
-│   └── time_series.ipynb         # Time series (in progress)
+│   └── time_series.ipynb         # Empty placeholder (time series not carried out)
+├── app/                          # Streamlit demo application
 ├── src/
 │   ├── data_processing.py        # Data loading, splitting, shared feature set
 │   ├── statistical_analysis.py   # Helpers for descriptive and inferential statistics
@@ -124,7 +129,7 @@ All classification models share one evaluation framework, so their results are d
 | 4 | Structural equation modelling | `sem_modeling.ipynb` | Done |
 | 5 | Machine learning and XAI | `machine_learning.ipynb` | Done |
 | 6 | Deep learning | `deep_learning.ipynb` | Done |
-| 7 | Time series | `time_series.ipynb` | In progress |
+| 7 | Time series | `time_series.ipynb` | Not carried out |
 
 ### 5.1. Descriptive statistics
 
@@ -171,10 +176,9 @@ All classification models share one evaluation framework, so their results are d
 - Compared with LightGBM on the same data, threshold rule and calibration; per-seed tables; TabNet vs LightGBM feature importance.
 - Figures: `reports/figures/deep_learning/` (5 figures).
 
-### 5.7. Time series (in progress)
+### 5.7. Time series (not carried out)
 
-- Planned source: CDC *Monthly Counts of Deaths by Select Causes, 2014–2019* (data.cdc.gov `bxq8-mugm`), column *Cerebrovascular Diseases* (ICD-10 I60–I69).
-- Plan: stationarity tests (ADF, KPSS), seasonal decomposition, forecasting models evaluated by RMSE, MAE and MAPE.
+- The data are a single survey year, so time-series forecasting is outside the scope of the project.
 
 ---
 
@@ -236,6 +240,9 @@ pip install -r requirements.txt
 
 # 3. Start Jupyter
 jupyter notebook
+
+# 4. Run the demo application
+python -m streamlit run app/stroke_risk_app.py
 ```
 
 **Notebook order:**
