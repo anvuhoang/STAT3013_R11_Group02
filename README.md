@@ -8,7 +8,7 @@ This project analyses the demographic, lifestyle, cardiometabolic, and comorbidi
 |---|---|
 | **Course** | `STAT3013.R11.CTTT` — Statistical Learning / Data Analysis (UIT, VNU-HCM) |
 | **Group** | Group 02 — Vu Hoang An (Leader), Ngo Hong An, Nguyen Vu Hieu, Tran Huu Thang |
-| **Supervisor** | Dr. Tran Van Hai Trieu |
+| **Supervisors** | Dr. Tran Van Hai Trieu, MSc. Nguyen Minh Nhut |
 | **Data** | CDC BRFSS 2022 (cleaned Kaggle release), `244,530` respondents after cleaning (`40` raw variables) |
 | **Target** | `HadStroke` (self-reported history of stroke), `10,002` cases (`4.09%` positive) |
 | **Environment** | Python ≥ 3.10 (verified on Python 3.10–3.14; Windows / macOS / Linux) |
@@ -17,9 +17,10 @@ This project analyses the demographic, lifestyle, cardiometabolic, and comorbidi
 
 ### Direct Resource Links
 
-- **Dataset (Kaggle release used):** [Personal Key Indicators of Heart Disease — 2022 Update (`heart_2022_no_nans.csv`)](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease)
+- **Dataset (Kaggle release used):** [Personal Key Indicators of Heart Disease — 2022 Update (`heart_2022_no_nans.csv`)](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease/data)
 - **Original survey documentation:** [CDC BRFSS 2022 Annual Survey Data & Questionnaire](https://www.cdc.gov/brfss/annual_data/annual_2022.html)
-- **Narrated Demo Video (15 minutes):** *(Upload `STAT3013.R11.Group02_StrokePrediction_Demo_v1.0_20261128.mp4` to Google Drive and insert link here)*
+- **Narrated Demo Video (15 minutes, Google Drive):** [Watch / Download Demo Video](https://drive.google.com/drive/folders/15SmCf9lMGA0XN0Aw4OLw45pxmWKOQim9?usp=sharing)
+- **Presentation Slides (Canva):** [View Presentation Slides](https://canva.link/rjr2v5mfrcxfkyb)
 - **Interactive Web App (local):** `python -m streamlit run app/stroke_risk_app.py`
 
 ---
@@ -270,7 +271,7 @@ jupyter notebook
 | **Nguyen Vu Hieu** | `24520511` | Structural Equation Modelling (`SEM`), Mediation & Competing-Model Validation |
 | **Tran Huu Thang** | `24521614` | Cost-Sensitive Machine Learning, Optuna Tuning, Explainable AI (`SHAP`/`LIME`) & Deep Learning (`MLP`/`TabNet`) |
 
-**Supervisor:** Dr. Tran Van Hai Trieu — Faculty of Information Systems, University of Information Technology (UIT), VNU-HCM.
+**Supervisors:** Dr. Tran Van Hai Trieu and MSc. Nguyen Minh Nhut — Faculty of Information Systems, University of Information Technology (UIT), VNU-HCM.
 
 ---
 
