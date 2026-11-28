@@ -219,8 +219,8 @@ Global TreeSHAP importance (`Age` `0.587`, `GeneralHealth` `0.330`, `HighBloodPr
 
 ```bash
 # 1. Clone repository and navigate to project root
-git clone https://github.com/anvuhoang/Group02_STAT3013_R11.git
-cd Group02_STAT3013_R11
+git clone https://github.com/anvuhoang/STAT3013_R11_Group02.git
+cd STAT3013_R11_Group02
 
 # 2. Create and activate a virtual environment
 python -m venv venv
